@@ -3,8 +3,8 @@ require_once __DIR__ . '/../data/models/WorkOrderModel.php';
 require_once __DIR__ . '/../data/models/WorkOrderDetailModel.php';
 
 class WorkOrdersService {
-    private $workOrderModel;
-    private $workOrderDetailModel;
+    private WorkOrderModel $workOrderModel;
+    private WorkOrderDetailModel $workOrderDetailModel;
 
     public function __construct() {
         $this->workOrderModel = new WorkOrderModel();
@@ -63,8 +63,7 @@ class WorkOrdersService {
         return [
             "work_order" => $workOrder,
             "details" => $this->workOrderDetailModel->getListByWorkOrder($id),
-            "products" => $this->workOrderDetailModel->getProducts(),
-            "materials" => $this->workOrderDetailModel->getMaterials()
+            "products" => $this->workOrderDetailModel->getProducts()
         ];
     }
 
@@ -74,12 +73,8 @@ class WorkOrdersService {
         }
 
         $productId = $data["product_id"] ?? "";
-        $materialId = $data["material_id"] ?? "";
         $hasProduct = $productId !== "";
-        $hasMaterial = $materialId !== "";
- 
-
-
+  
         $quantity = $data["quantity"] ?? null;
         if ((!is_string($quantity) && !is_int($quantity) && !is_float($quantity)) ||
             !preg_match('/^\d+(?:\.\d{1,3})?$/D', (string)$quantity) ||
@@ -94,14 +89,17 @@ class WorkOrdersService {
 
         $price = $this->validateAmount($data["price"] ?? null, "Price");
 
-        return $this->workOrderDetailModel->create([
+        $detailId = $this->workOrderDetailModel->create([
             "work_order_id" => $workOrderId,
             "product_id" => $productId,
-            "material_id" => $materialId,
             "quantity" => (string)$quantity,
             "detail" => trim($detail),
             "price" => $price
         ]);
+
+        $this->workOrderModel->updateTotalPrice($workOrderId);
+        
+        return $detailId;
     }
 
     private function validate(array $data): array {

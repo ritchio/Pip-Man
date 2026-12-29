@@ -1,14 +1,15 @@
 <?php
 include_once("../services/ProjectsService.php");
+include_once("../services/ProjectStatusTemplatesService.php");
 include_once("../system/Controller.php");
 include_once("../data/dtos/ProjectTaskDto.php");
 class ProjectsController extends Controller{
-    private $projectsService;    
+    private ProjectsService $projectsService;    
+    private ProjectStatusTemplatesService $statusTemplatesService;
+
     public function __construct(){
         $this -> projectsService = new ProjectsService();
-    }
-    public function handleRequest() {
-        // This method can be used to handle any common logic for all actions in this controller
+        $this -> statusTemplatesService = new ProjectStatusTemplatesService();
     }
 
     public function index() {
@@ -89,7 +90,16 @@ class ProjectsController extends Controller{
             }
         }
 
-        return $this -> view();
+        $templateList = $this -> statusTemplatesService -> getList();
+
+        if($templateList == null || count($templateList) == 0){
+            return $this -> view(data:["templates"=>[]],
+            error:"No status templates found. Please create a status template first.", 
+            success:false);
+        }else{
+            return $this -> view(data:["templates"=>$templateList]);
+
+        }
     }
 
     public function delete($id=null){

@@ -468,3 +468,12 @@ table {
 [hidden] {
   display: none !important;
 }
+
+/* Message Styles */
+.error{
+    background-color: var(--error-background);
+    color: var(--error-color);
+    padding: 8px;
+    border-radius: var(--border-radius);
+    margin-bottom: var(--gap);
+}

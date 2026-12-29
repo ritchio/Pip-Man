@@ -40,8 +40,8 @@ class ModuleModel {
                 ":name" => $data["name"],
                 ":restricted" => $data["restricted"],
                 ":url" => $data["url"],
-                ":active" => 1,
-                ":list_order" => 0
+                ":active" => $data["active"],
+                ":list_order" => $data["list_order"]
             ]);
 
 
@@ -61,8 +61,8 @@ class ModuleModel {
                 ":name" => $data["name"],
                 ":restricted" => $data["restricted"],
                 ":url" => $data["url"],
-                ":active" => 1,
-                ":list_order" => 0
+                ":active" => $data["active"],
+                ":list_order" => $data["list_order"]
             ]);
 
             return true;

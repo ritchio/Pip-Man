@@ -2,7 +2,7 @@
 require_once __DIR__ . '/../../system/DBConfig.php';
 
 class WorkOrderModel {
-    private $pdo;
+    private PDO $pdo;
 
     public function __construct() {
         $this->pdo = DBConfig::getConnection();
@@ -148,6 +148,28 @@ class WorkOrderModel {
                 $this->pdo->rollBack();
             }
             throw new Exception("Error deleting work order: " . $e->getMessage());
+        }
+    }
+
+    public function updateTotalPrice(int $workOrderId) {
+        try {
+            $query = $this->pdo->prepare(
+                "UPDATE work_order wo
+                JOIN (
+                    SELECT work_order_id, SUM(quantity * price) AS total_price
+                    FROM work_order_detail
+                    WHERE work_order_id = :work_order_id_1
+                    GROUP BY work_order_id
+                ) AS wod ON wod.work_order_id = wo.id
+                SET wo.total_price = (wod.total_price + wo.shipping_cost)
+                WHERE wo.id = :work_order_id_2"
+            );
+            $query->execute([
+                ":work_order_id_1" => $workOrderId,
+                ":work_order_id_2" => $workOrderId
+            ]);
+        } catch (Exception $e) {
+            throw new Exception("Error updating work order total price: " . $e->getMessage());
         }
     }
 }

@@ -28,6 +28,10 @@ class Controller {
         $this->controller_url = strtolower($dir_name);
         $view_path = $root_dir."/views/".$dir_name."/".$file_name;
 
+        if($error != null){
+            echo '<p class="error">'.$error.'</p>';
+        }
+
         if(file_exists($view_path)){
             include_once($view_path);
         }else{

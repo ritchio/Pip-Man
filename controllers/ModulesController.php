@@ -17,12 +17,13 @@ class ModulesController extends Controller{
             echo $ex;
         }
     }
+    
     public function create($data = null) {
         try{
             if($data != null)
             {
-                $project = $this -> modulesService -> create($data);
-                if($project -> id > 0){
+                $moduleId = $this -> modulesService -> create($data);
+                if($moduleId > 0){
                     return $this -> index();
                 }
             }

@@ -4,33 +4,18 @@ include_once "../system/DBConfig.php";
 include_once "../data/dtos/ProjectDto.php";
 include_once "../data/dtos/ProjectEpicDto.php";
 include_once "../data/dtos/ProjectTaskDto.php";
+include_once "../data/models/ProjectModel.php";
 class ProjectsService {
     private $pdo;
+    private ProjectModel $projectModel;
+
     public function __construct() {
         $this->pdo = DBConfig::getConnection();
+        $this->projectModel = new ProjectModel();
     }
 
     public function getList(int $user_id = 0, int $archived = 0){
-        
-        $sql = "SELECT p.id, p.name, p.description, p.created_by, p.status_template_id, p.archived FROM project p";
-        $params = [];
-        $conditions = [];
-        if($user_id > 0){
-            $conditions[] = "(p.created_by = :user_id OR p.id IN (SELECT project_id FROM project_member WHERE user_id = :member_id))";
-            $params[":user_id"] = $user_id;
-            $params[":member_id"] = $user_id;
-        }
-        $conditions[] = "p.archived = :archived";
-        $params[":archived"] = $archived;
-
-        if(count($conditions) > 0){
-            $sql .= " WHERE " . implode(" AND ", $conditions);
-        }
-
-        $query = $this->pdo->prepare($sql);
-        $query -> execute($params);
-
-        return $query -> fetchAll();
+        return $this->projectModel->getList($user_id, $archived);
     }
 
     public function getById(int $id){
@@ -47,18 +32,12 @@ class ProjectsService {
         
         $projectDto = ProjectDto::fromArray($project);
 
-        //TODO: search for cleanest way to do it
-        $query = $this -> pdo -> prepare("INSERT INTO project (id,name,description,created_by,status_template_id) 
-        VALUES(:id,:name, :description, :created_by, :status_template_id)");
+        $id = $this->projectModel->create($projectDto -> toArray());
 
-        $query -> execute($projectDto -> toArray());
-
-        $id = $this->pdo->lastInsertId();
-
+        var_dump($id);
         //insert the first member
         if($id > 0){
-            $query = $this -> pdo -> prepare("INSERT INTO project_member (user_id,project_id) VALUES(:user_id,:project_id)");
-            $query -> execute([":user_id"=>$projectDto->created_by,":project_id"=>$id]);
+            $this -> projectModel -> addMember($id, $projectDto -> created_by);
         }
 
         $projectDto -> id = $id;

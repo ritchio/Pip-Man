@@ -51,15 +51,6 @@
                 </select>
             </div>
             <div class="input-group">
-                <span class="input-group-text">Material (choose one):</span>
-                <select name="material_id" id="material_id" class="form-control">
-                    <option value="">Select a material</option>
-                    <?php foreach ($data['materials'] as $material) : ?>
-                        <option value="<?php echo (int)$material['id']; ?>"><?php echo htmlspecialchars($material['name'], ENT_QUOTES, 'UTF-8'); ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-            <div class="input-group">
                 <span class="input-group-text">Description:</span>
                 <input type="text" name="detail" id="detail" class="form-control" required>
             </div>
