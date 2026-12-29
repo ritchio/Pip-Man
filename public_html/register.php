@@ -1,6 +1,6 @@
 <?php
 session_start();
-require_once __DIR__ . '/services/UserService.php';
+require_once __DIR__ . '/../services/UserService.php';
 $message = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

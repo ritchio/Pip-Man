@@ -10,7 +10,7 @@ class DBConfig
 {
 
     private const DB_HOST = 'localhost';
-    private const DB_NAME = 'your_database';
+    private const DB_NAME = 'y';
     private const DB_USER = 'your_username';
     private const DB_PASS = 'your_password';
     private const DB_CHARSET = 'utf8mb4';
